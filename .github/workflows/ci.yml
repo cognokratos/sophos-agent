@@ -31,7 +31,11 @@ concurrency:
 jobs:
   check:
     name: Lint, typecheck, docs, unit tests and build
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04. Playwright 1.57 cannot install Chromium's system
+    # libraries on that image (`playwright install --with-deps` exits with
+    # "does not support chromium on ubuntu26.04-x64"). 24.04 is the newest
+    # hosted image this Playwright version supports.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
