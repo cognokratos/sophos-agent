@@ -9,6 +9,7 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -129,6 +130,29 @@ describe('checkFile', () => {
 		});
 		assert.equal(errors.length, 1);
 		assert.match(errors[0], /referenced path does not exist: src\/lib\/agent\/gone\.ts/);
+	});
+
+	it('does not require a gitignored local file to exist', () => {
+		const root = realpathSync(mkdtempSync(join(tmpdir(), 'verify-docs-')));
+		try {
+			execFileSync('git', ['init', '-q'], { cwd: root });
+			writeFileSync(join(root, '.gitignore'), '.env\n.env.*\n!.env.example\n');
+			mkdirSync(join(root, 'infra'), { recursive: true });
+			writeFileSync(join(root, 'infra/.env.example'), '');
+			writeFileSync(
+				join(root, 'doc.md'),
+				'Copy `infra/.env.example` to `infra/.env`. Also see `infra/missing.yml`.\n'
+			);
+			const errors = checkFile(join(root, 'doc.md'), {
+				root,
+				targets: new Set(),
+				scripts: new Set()
+			});
+			assert.equal(errors.length, 1);
+			assert.match(errors[0], /referenced path does not exist: infra\/missing\.yml/);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
 	});
 
 	it('does not check paths in historical records', () => {

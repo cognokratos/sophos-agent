@@ -13,7 +13,9 @@
  *   - every `pnpm <script>` in a code span or shell code block names a script
  *     in package.json (or a pnpm built-in command);
  *   - every repository path written as a code span (`src/lib/agent/runs.ts`,
- *     `infra/compose.yml:17`) exists.
+ *     `infra/compose.yml:17`) exists. Gitignored paths are local files (an
+ *     env file, for example), not files the repository contains, so a clean
+ *     checkout is not required to have them.
  *
  * External URLs are deliberately not fetched: a network-dependent check would
  * make an offline gate flaky, and the claims worth guarding are the ones about
@@ -118,6 +120,22 @@ export function packageScripts(packageJson) {
 }
 
 /**
+ * True when this path matches a git exclude rule. A missing git repo, or a
+ * path git does not ignore, is false: the caller still requires the file to exist.
+ */
+function isGitIgnored(root, repoPath) {
+	try {
+		execFileSync('git', ['check-ignore', '-q', '--', repoPath], {
+			cwd: root,
+			stdio: 'ignore'
+		});
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/**
  * Checks one Markdown file and returns `path:line: problem` strings.
  *
  * @param {string} path absolute path of the file
@@ -188,7 +206,7 @@ export function checkFile(path, { root = ROOT, targets, scripts, anchorCache = n
 		for (const [, span] of line.matchAll(INLINE_CODE)) {
 			checkCommands(number, span);
 			const pathMatch = checkPaths ? REPO_PATH.exec(span.trim()) : null;
-			if (pathMatch && !existsSync(join(root, pathMatch[1]))) {
+			if (pathMatch && !existsSync(join(root, pathMatch[1])) && !isGitIgnored(root, pathMatch[1])) {
 				report(number, `referenced path does not exist: ${pathMatch[1]}`);
 			}
 		}

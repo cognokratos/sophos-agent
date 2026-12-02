@@ -36,8 +36,8 @@ make stop
 - **Integration:** Playwright against `pnpm preview` with real Ollama + MCP servers. `pnpm test:e2e`.
 - **Compose smoke:** `scripts/test.sh` — builds the stack, waits for all healthchecks, asserts the MCP services publish no host ports, then waits for `/api/readyz`.
 - **Static:** `pnpm check` (svelte-check, TS strict), `pnpm lint` (Prettier + ESLint).
-- **Docs:** `make docs-check` — relative links, heading anchors, referenced repository paths, `make` targets and `pnpm` scripts in all Markdown files (`scripts/verify-docs.mjs`, with negative tests in `scripts/verify-docs.test.mjs`). Offline; needs only Node and git.
+- **Docs:** `make docs-check` — relative links, heading anchors, referenced repository paths (gitignored local files, such as env files, are not required to exist), `make` targets and `pnpm` scripts in all Markdown files (`scripts/verify-docs.mjs`, with negative tests in `scripts/verify-docs.test.mjs`). Offline; needs only Node and git.
 
-There is no CI pipeline in the repository yet; run these locally (`make test` runs the docs check, unit, e2e and smoke).
+GitHub Actions runs the offline checks on every pull request and on pushes to `main`: `pnpm lint`, `pnpm check`, `pnpm test:unit --run`, `pnpm build` and `make docs-check`. Playwright e2e and the Compose smoke test are not in that workflow; they need Ollama. `make test` still runs the docs check, unit tests, e2e and smoke locally.
 
 ---
