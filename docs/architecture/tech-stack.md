@@ -52,7 +52,7 @@ Local-first, teaching-focused stack with transparent reasoning, one-command Dock
 
 ## CI/CD
 
-- **Not implemented yet.** There is no CI workflow in the repository; checks run locally (see [7.3](./7-developer-experience-dx.md#73-testing--qa)).
+- **GitHub Actions:** lint, typecheck (`pnpm check`), unit tests (`pnpm test:unit --run`), production build and `make docs-check` on every pull request and on `main`. No secrets and no model endpoint. Playwright e2e and the Compose smoke test are not in CI; they need Ollama (see [7.3](./7-developer-experience-dx.md#73-testing--qa)).
 - **Versioning:** Conventional commits; locked dependencies to reduce drift
 
 ## Security posture

@@ -7,6 +7,7 @@
 - Memory & Fetch MCP servers through one `@langchain/mcp-adapters` 2.x `MCPAdapter`, configuration-driven (`mcp.json`), stdio locally and Streamable HTTP in Docker, server-prefixed tool names, clean shutdown.
 - Docker Compose with loopback-only publishing, internal-only MCP services, optional Inspector profile.
 - Pinned/locked dependencies; health and readiness endpoints; Compose smoke test.
+- GitHub Actions for the offline checks (lint, typecheck, unit tests, build, docs).
 
 ## Planned (not implemented)
 
@@ -16,7 +17,6 @@
 - Evaluation framework.
 - Model-provider abstraction.
 - Guardrails (input/output policies, tool allow-lists, egress restrictions for Fetch).
-- CI pipeline (lint → typecheck → test → build).
 - WebSocket streaming, additional MCP servers, UI improvements.
 
 ---

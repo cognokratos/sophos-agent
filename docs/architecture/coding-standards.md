@@ -114,7 +114,7 @@
   - [ ] Logs/trace redact sensitive data
   - [ ] Added/updated tests, docs, and types
 
-- Before merging: `pnpm lint`, `pnpm check`, `pnpm test:unit --run`, `pnpm build` (no CI pipeline yet).
+- Before merging: `pnpm lint`, `pnpm check`, `pnpm test:unit --run`, `pnpm build`. GitHub Actions runs these, plus `make docs-check`, on every pull request. Playwright e2e and the Compose smoke test stay local: they need Ollama.
 
 ## Code Style
 

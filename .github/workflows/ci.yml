@@ -1,0 +1,75 @@
+name: CI
+
+# Deterministic checks only: no secrets, no model endpoint, no Ollama.
+# Everything here runs from a clean checkout and must be able to go green
+# without any repository configuration at all — including on a fork, where no
+# secret is available and none is needed.
+#
+# Playwright end-to-end tests (`pnpm test:e2e`) and the Compose smoke test
+# (`scripts/test.sh`, via `make test`) are deliberately absent. They drive a
+# real model through Ollama and, for the Fetch examples, the network. Gating a
+# pull request on model behaviour means either weakening the gates or living
+# with a permanently red check, and a check that is always red has stopped
+# carrying information. Run them locally with `make test`.
+#
+# Vitest's client project does use Playwright, but only as headless Chromium
+# for component tests. That needs no Ollama and is part of `pnpm test:unit --run`.
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, docs, unit tests and build
+    # ubuntu-latest is 26.04. Playwright 1.57 cannot install Chromium's system
+    # libraries on that image (`playwright install --with-deps` exits with
+    # "does not support chromium on ubuntu26.04-x64"). 24.04 is the newest
+    # hosted image this Playwright version supports.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # Reads the pnpm version from package.json#packageManager, the same pin
+      # Corepack uses for `pnpm install` locally and in the app image.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # `pnpm install --frozen-lockfile`, not `pnpm install`: the lockfile is
+      # committed so this job installs the same tree as the Docker build.
+      # `engine-strict` in .npmrc rejects anything below Node 24.
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Documentation links, anchors, paths and commands
+        run: make docs-check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm check
+
+      # The client Vitest project launches Chromium through Playwright. The
+      # browser is not part of `pnpm install`.
+      - name: Install Chromium for component tests
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Unit tests
+        run: pnpm test:unit --run
+
+      - name: Build
+        run: pnpm build
